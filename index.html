@@ -466,6 +466,113 @@
 <link rel="stylesheet" href="assets/portal.css">
 </head>
 <body>
+<!-- 첫 화면 인트로(2026-12-02): 대진표 선이 트로피로 모이고 → 로고 → START → 문이 열리며 홈.
+     접속(창)마다 1번, 홈으로 들어올 때만, 움직임 줄이기면 생략. 건너뛰기·클릭·키로 바로 넘어감. 끄려면 INTRO_ON=false -->
+<style>
+  #intro { position: fixed; inset: 0; z-index: 9999; overflow: hidden; cursor: pointer; color: #e9ecff; }
+  #intro .door { position: absolute; top: 0; bottom: 0; width: 50.5%; background: radial-gradient(120% 90% at 50% 50%, #131c45 0%, #0a0f24 60%, #060918 100%); transition: transform .6s cubic-bezier(.7,0,.3,1); }
+  #intro .door.l { left: 0; background-position: left; } #intro .door.r { right: 0; }
+  #intro .door.l { background: radial-gradient(130% 90% at 100% 50%, #131c45 0%, #0a0f24 60%, #060918 100%); }
+  #intro .door.r { background: radial-gradient(130% 90% at 0% 50%, #131c45 0%, #0a0f24 60%, #060918 100%); }
+  #intro .stage { position: absolute; inset: 0; transition: opacity .25s; }
+  #intro svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #intro .br { animation: introDim .5s ease-out 2.05s forwards; }
+  #intro .logo::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(760px, 96vw); height: 150%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(6,9,24,.92), rgba(6,9,24,0)); z-index: -1; opacity: 0; animation: introRise .4s ease-out 2.05s forwards; }
+  #intro .ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: introDraw .32s ease-out forwards; }
+  #intro .m { stroke: #35e0ff; filter: drop-shadow(0 0 3px #35e0ff); } #intro .h { stroke: #b26bff; filter: drop-shadow(0 0 3px #b26bff); }
+  #intro .dot { opacity: 0; animation: introPop .3s ease-out forwards; }
+  #intro .trophy { opacity: 0; transform-box: fill-box; transform-origin: center; animation: introTrophy .5s cubic-bezier(.2,1.6,.4,1) 1.75s forwards; }
+  #intro .burst { opacity: 0; transform-box: fill-box; transform-origin: center; animation: introBurst .7s ease-out 1.8s forwards; }
+  #intro .logo { display: block; margin: 0; gap: 0; position: absolute; left: 0; right: 0; top: calc(50% + 15vmin); text-align: center; font-family: 'YeogiOttaeJalnan', sans-serif; padding: 0 16px; pointer-events: none; }
+  #intro .logo .sub { display: block; font-size: clamp(14px, 2.6vmin, 22px); color: #9aa3cc; letter-spacing: .12em; opacity: 0; animation: introRise .4s ease-out 2.05s forwards; }
+  #intro .logo .ttl { display: block; font-weight: normal; font-size: clamp(28px, 6.4vmin, 60px); line-height: 1.15; margin-top: 6px; background: linear-gradient(90deg, #35e0ff, #e9ecff 45%, #b26bff); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; transform: scale(1.6); filter: blur(8px); animation: introSlam .45s cubic-bezier(.2,1.2,.4,1) 2.1s forwards; }
+  #intro .start { position: absolute; left: 0; right: 0; top: calc(50% - 4vmin); text-align: center; font-family: 'YeogiOttaeJalnan', sans-serif; font-size: clamp(40px, 12vmin, 120px); letter-spacing: .2em; color: #fff; text-shadow: 0 0 18px #35e0ff, 0 0 40px #b26bff; opacity: 0; animation: introFlash .5s ease-out 2.75s forwards; pointer-events: none; }
+  #intro .skip { position: absolute; right: 16px; bottom: 16px; z-index: 2; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(233,236,255,.35); background: rgba(10,15,36,.6); color: #e9ecff; font: 14px "Nanum Gothic", sans-serif; cursor: pointer; }
+  #intro .skip:hover, #intro .skip:focus-visible { border-color: #35e0ff; outline: none; }
+  #intro.out .stage, #intro.out .skip { opacity: 0; }
+  #intro.out .door.l { transform: translateX(-101%); } #intro.out .door.r { transform: translateX(101%); }
+  html.intro-lock, html.intro-lock body { overflow: hidden; }
+  @keyframes introDim { to { opacity: .35; } }
+  @keyframes introDraw { to { stroke-dashoffset: 0; } }
+  @keyframes introPop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+  @keyframes introTrophy { from { opacity: 0; transform: scale(.3) translateY(20px); } to { opacity: 1; transform: scale(1); } }
+  @keyframes introBurst { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: .9; } 100% { opacity: 0; transform: scale(2.4); } }
+  @keyframes introRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes introSlam { to { opacity: 1; transform: scale(1); filter: blur(0); } }
+  @keyframes introFlash { 0% { opacity: 0; transform: scale(.8); } 30% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0; transform: scale(1.4); } }
+  /* 인트로 뒤 홈 등장(1번) */
+  #home.home-enter .hero > *, #home.home-enter .home-split { opacity: 0; animation: introRise .45s ease-out forwards; }
+  #home.home-enter .hero > *:nth-child(2) { animation-delay: .08s; } #home.home-enter .hero > *:nth-child(3) { animation-delay: .16s; }
+  #home.home-enter .hero > *:nth-child(4) { animation-delay: .24s; } #home.home-enter .home-split { animation-delay: .32s; }
+</style>
+<div id="intro" role="presentation" hidden>
+  <div class="door l"></div><div class="door r"></div>
+  <div class="stage"><svg aria-hidden="true"></svg>
+    <div class="start">START</div>
+    <div class="logo"><div class="sub">2026 경기도 교육감배</div><div class="ttl">미래형 이스포츠 스쿨리그</div></div>
+  </div>
+  <button type="button" class="skip">건너뛰기 ▶</button>
+</div>
+<script>
+(function () {
+  const INTRO_ON = true;
+  const box = document.getElementById("intro");
+  let seen = false; try { seen = sessionStorage.getItem("introSeen") === "1"; } catch (e) {}
+  const h = location.hash.replace("#", "");
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!INTRO_ON || seen || reduce || (h && h !== "home")) { box.remove(); return; }
+  try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
+  box.hidden = false; document.documentElement.classList.add("intro-lock");
+
+  // 대진표 그리기: 왼쪽 중등 64팀, 오른쪽 고등 32팀이 둘씩 합쳐지며 가운데 트로피로. 세로 화면은 위·아래로.
+  const vert = innerHeight > innerWidth;
+  const P = (x, y) => vert ? [y, x] : [x, y];
+  const NS = "http://www.w3.org/2000/svg", svg = box.querySelector("svg");
+  svg.setAttribute("viewBox", vert ? "0 0 600 1000" : "0 0 1000 600");
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  const add = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).append(e); return e; };
+  const path = (pts, cls, delay) => add("path", { d: pts.map((p, i) => (i ? "L" : "M") + P(p[0], p[1]).join(" ")).join(""), class: "ln " + cls, pathLength: 1, style: "animation-delay:" + delay.toFixed(2) + "s" });
+  function side(n, x0, x1, cls, lag) {
+    const levels = Math.log2(n), step = (x1 - x0) / levels;
+    let ys = Array.from({ length: n }, (_, i) => 40 + 520 * (i + 0.5) / n);
+    ys.forEach((y, i) => { const [cx, cy] = P(x0, y); add("circle", { cx, cy, r: n > 40 ? 3 : 3.8, class: "dot " + cls, fill: cls === "m" ? "#35e0ff" : "#b26bff", style: "animation-delay:" + (Math.random() * 0.25).toFixed(2) + "s;transform-origin:" + cx + "px " + cy + "px" }); });
+    for (let k = 0; k < levels; k++) {
+      const xa = x0 + step * k, xb = x0 + step * (k + 1), next = [], d = 0.3 + (k + lag) * 0.22;
+      for (let i = 0; i < ys.length; i += 2) {
+        const m = (ys[i] + ys[i + 1]) / 2; next.push(m);
+        path([[xa, ys[i]], [xb, ys[i]], [xb, m]], cls, d);
+        path([[xa, ys[i + 1]], [xb, ys[i + 1]], [xb, m]], cls, d);
+      }
+      ys = next;
+    }
+    path([[x1, 300], [x1 + (x1 < 500 ? 45 : -45), 300]], cls, 0.3 + (levels + lag) * 0.22);
+  }
+  side(64, 30, 400, "m", 0); side(32, 970, 600, "h", 1);
+  const br = add("g", { class: "br" }); [...svg.children].forEach(n => n !== br && br.append(n));
+  // 트로피(가운데)
+  const [tx, ty] = P(500, 300);
+  add("circle", { cx: tx, cy: ty, r: 60, fill: "none", stroke: "#fff", "stroke-width": 3, class: "burst" });
+  const g = add("g", { class: "trophy" }, add("g", { transform: "translate(" + tx + " " + ty + ") scale(1.25)" }));
+  add("defs", {}, g).innerHTML = '<linearGradient id="introGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#ffc93d"/><stop offset="1" stop-color="#e08a00"/></linearGradient>';
+  add("path", { d: "M-30 -42 H30 V-14 C30 10 14 22 0 22 C-14 22 -30 10 -30 -14 Z M-30 -34 C-52 -34 -50 -6 -26 -2 M30 -34 C52 -34 50 -6 26 -2", fill: "url(#introGold)", stroke: "#ffe07a", "stroke-width": 4, "stroke-linejoin": "round", style: "filter:drop-shadow(0 0 10px #ffc93d)" }, g);
+  add("path", { d: "M-7 22 H7 V34 H-7 Z M-24 34 H24 V44 H-24 Z", fill: "url(#introGold)" }, g);
+  add("path", { d: "M0 -34 L4 -25 L13 -24 L6 -18 L8 -9 L0 -14 L-8 -9 L-6 -18 L-13 -24 L-4 -25 Z", fill: "#fff8d6" }, g);
+
+  let done = false;
+  function finish() {
+    if (done) return; done = true;
+    box.classList.add("out");
+    document.documentElement.classList.remove("intro-lock");
+    const home = document.getElementById("home");
+    if (home) { home.classList.add("home-enter"); setTimeout(() => home.classList.remove("home-enter"), 1200); }
+    setTimeout(() => box.remove(), 650);
+    removeEventListener("keydown", finish);
+  }
+  box.addEventListener("click", finish);
+  addEventListener("keydown", finish);
+  setTimeout(finish, 3150);
+})();
+</script>
 
 <header>
   <div class="wrap head">
