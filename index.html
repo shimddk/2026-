@@ -470,26 +470,32 @@
      접속(창)마다 1번, 홈으로 들어올 때만, 움직임 줄이기면 생략. 건너뛰기·클릭·키로 바로 넘어감. 끄려면 INTRO_ON=false -->
 <style>
   #intro { position: fixed; inset: 0; z-index: 9999; overflow: hidden; cursor: pointer; color: #e9ecff; }
-  #intro .door { position: absolute; top: 0; bottom: 0; width: 50.5%; background: radial-gradient(120% 90% at 50% 50%, #131c45 0%, #0a0f24 60%, #060918 100%); transition: transform .6s cubic-bezier(.7,0,.3,1); }
+  #intro .door { position: absolute; top: 0; bottom: 0; width: 50.5%; background: radial-gradient(120% 90% at 50% 50%, #131c45 0%, #0a0f24 60%, #060918 100%); transition: transform .75s cubic-bezier(.7,0,.3,1); }
   #intro .door.l { left: 0; background-position: left; } #intro .door.r { right: 0; }
   #intro .door.l { background: radial-gradient(130% 90% at 100% 50%, #131c45 0%, #0a0f24 60%, #060918 100%); }
   #intro .door.r { background: radial-gradient(130% 90% at 0% 50%, #131c45 0%, #0a0f24 60%, #060918 100%); }
   #intro .stage { position: absolute; inset: 0; transition: opacity .25s; }
   #intro svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #intro .br { animation: introDim .5s ease-out 2.05s forwards; }
-  #intro .logo::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(760px, 96vw); height: 150%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(6,9,24,.92), rgba(6,9,24,0)); z-index: -1; opacity: 0; animation: introRise .4s ease-out 2.05s forwards; }
+  #intro .br { animation: introDim .5s ease-out 2.2s forwards; }
+  #intro .logo::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(760px, 96vw); height: 150%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(6,9,24,.92), rgba(6,9,24,0)); z-index: -1; opacity: 0; animation: introRise .4s ease-out 2.2s forwards; }
   #intro .ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: introDraw .32s ease-out forwards; }
   #intro .m { stroke: #35e0ff; filter: drop-shadow(0 0 3px #35e0ff); } #intro .h { stroke: #b26bff; filter: drop-shadow(0 0 3px #b26bff); }
   #intro .dot { opacity: 0; animation: introPop .3s ease-out forwards; }
-  #intro .trophy { opacity: 0; transform-box: fill-box; transform-origin: center; animation: introTrophy .5s cubic-bezier(.2,1.6,.4,1) 1.75s forwards; }
-  #intro .burst { opacity: 0; transform-box: fill-box; transform-origin: center; animation: introBurst .7s ease-out 1.8s forwards; }
+  #intro.has-img .trophy { display: none; }
+  #intro .trophy { opacity: 0; transform-box: fill-box; transform-origin: center; animation: introTrophy .5s cubic-bezier(.2,1.6,.4,1) 1.9s forwards; }
+  #intro .burst { opacity: 0; transform-box: fill-box; transform-origin: center; animation: introBurst .7s ease-out 1.95s forwards; }
   #intro .logo { display: block; margin: 0; gap: 0; position: absolute; left: 0; right: 0; top: calc(50% + 15vmin); text-align: center; font-family: 'YeogiOttaeJalnan', sans-serif; padding: 0 16px; pointer-events: none; }
-  #intro .logo .sub { display: block; font-size: clamp(14px, 2.6vmin, 22px); color: #9aa3cc; letter-spacing: .12em; opacity: 0; animation: introRise .4s ease-out 2.05s forwards; }
-  #intro .logo .ttl { display: block; font-weight: normal; font-size: clamp(28px, 6.4vmin, 60px); line-height: 1.15; margin-top: 6px; background: linear-gradient(90deg, #35e0ff, #e9ecff 45%, #b26bff); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; transform: scale(1.6); filter: blur(8px); animation: introSlam .45s cubic-bezier(.2,1.2,.4,1) 2.1s forwards; }
-  #intro .start { position: absolute; left: 0; right: 0; top: calc(50% - 4vmin); text-align: center; font-family: 'YeogiOttaeJalnan', sans-serif; font-size: clamp(40px, 12vmin, 120px); letter-spacing: .2em; color: #fff; text-shadow: 0 0 18px #35e0ff, 0 0 40px #b26bff; opacity: 0; animation: introFlash .5s ease-out 2.75s forwards; pointer-events: none; }
+  #intro .logo .sub { display: block; font-size: clamp(14px, 2.6vmin, 22px); color: #9aa3cc; letter-spacing: .12em; opacity: 0; animation: introRise .4s ease-out 2.2s forwards; }
+  #intro .logo .ttl { display: block; font-weight: normal; font-size: clamp(28px, 6.4vmin, 60px); line-height: 1.15; margin-top: 6px; background: linear-gradient(90deg, #35e0ff, #e9ecff 45%, #b26bff); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; transform: scale(1.6); filter: blur(8px); animation: introSlam .45s cubic-bezier(.2,1.2,.4,1) 2.25s forwards; }
+  #intro .start { z-index: 2; position: absolute; left: 0; right: 0; top: calc(50% - 4vmin); text-align: center; font-family: 'YeogiOttaeJalnan', sans-serif; font-size: clamp(40px, 12vmin, 120px); letter-spacing: .2em; color: #fff; text-shadow: 0 0 18px #35e0ff, 0 0 40px #b26bff; opacity: 0; animation: introFlash .55s ease-out 3s forwards; pointer-events: none; }
   #intro .skip { position: absolute; right: 16px; bottom: 16px; z-index: 2; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(233,236,255,.35); background: rgba(10,15,36,.6); color: #e9ecff; font: 14px "Nanum Gothic", sans-serif; cursor: pointer; }
   #intro .skip:hover, #intro .skip:focus-visible { border-color: #35e0ff; outline: none; }
   #intro.out .stage, #intro.out .skip { opacity: 0; }
+  #intro.wait * { animation-play-state: paused !important; }
+  #intro .ready { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #35e0ff; box-shadow: 0 0 14px #35e0ff, 0 0 30px #b26bff; opacity: 0; transition: opacity .2s; }
+  #intro.wait .ready { opacity: 1; animation: introBreath 1s ease-in-out infinite !important; animation-play-state: running !important; }
+  #intro .trophy-img { position: absolute; left: 50%; top: 50%; width: 22.7vmin; height: 34vmin; margin: -21vmin 0 0 -11.35vmin; object-fit: contain; opacity: 0; animation: introTrophy .5s cubic-bezier(.2,1.6,.4,1) 1.9s forwards; filter: drop-shadow(0 0 18px rgba(255,201,61,.45)); pointer-events: none; }
+  @keyframes introBreath { 50% { transform: scale(1.8); opacity: .5; } }
   #intro.out .door.l { transform: translateX(-101%); } #intro.out .door.r { transform: translateX(101%); }
   html.intro-lock, html.intro-lock body { overflow: hidden; }
   @keyframes introDim { to { opacity: .35; } }
@@ -507,6 +513,7 @@
 </style>
 <div id="intro" role="presentation" hidden>
   <div class="door l"></div><div class="door r"></div>
+  <div class="ready"></div>
   <div class="stage"><svg aria-hidden="true"></svg>
     <div class="start">START</div>
     <div class="logo"><div class="sub">2026 경기도 교육감배</div><div class="ttl">미래형 이스포츠 스쿨리그</div></div>
@@ -522,7 +529,12 @@
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!INTRO_ON || seen || reduce || (h && h !== "home")) { box.remove(); return; }
   try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
-  box.hidden = false; document.documentElement.classList.add("intro-lock");
+  box.hidden = false; box.classList.add("wait"); document.documentElement.classList.add("intro-lock");
+  // 트로피 이미지(선생님이 만든 그림). 비워 두면 SVG 트로피. 못 받으면 SVG로 대신.
+  const TROPHY_IMG = "assets/intro-trophy.webp";
+  let imgReady = Promise.resolve();
+  if (TROPHY_IMG) imgReady = new Promise(ok => { const im = new Image(); im.className = "trophy-img"; im.alt = ""; im.decoding = "async";
+    im.onload = () => { box.querySelector(".stage").append(im); box.classList.add("has-img"); ok(); }; im.onerror = ok; im.src = TROPHY_IMG; });
 
   // 대진표 그리기: 왼쪽 중등 64팀, 오른쪽 고등 32팀이 둘씩 합쳐지며 가운데 트로피로. 세로 화면은 위·아래로.
   const vert = innerHeight > innerWidth;
@@ -535,9 +547,9 @@
   function side(n, x0, x1, cls, lag) {
     const levels = Math.log2(n), step = (x1 - x0) / levels;
     let ys = Array.from({ length: n }, (_, i) => 40 + 520 * (i + 0.5) / n);
-    ys.forEach((y, i) => { const [cx, cy] = P(x0, y); add("circle", { cx, cy, r: n > 40 ? 3 : 3.8, class: "dot " + cls, fill: cls === "m" ? "#35e0ff" : "#b26bff", style: "animation-delay:" + (Math.random() * 0.25).toFixed(2) + "s;transform-origin:" + cx + "px " + cy + "px" }); });
+    ys.forEach((y, i) => { const [cx, cy] = P(x0, y); add("circle", { cx, cy, r: n > 40 ? 3 : 3.8, class: "dot " + cls, fill: cls === "m" ? "#35e0ff" : "#b26bff", style: "animation-delay:" + (0.1 + Math.random() * 0.35).toFixed(2) + "s;transform-origin:" + cx + "px " + cy + "px" }); });
     for (let k = 0; k < levels; k++) {
-      const xa = x0 + step * k, xb = x0 + step * (k + 1), next = [], d = 0.3 + (k + lag) * 0.22;
+      const xa = x0 + step * k, xb = x0 + step * (k + 1), next = [], d = 0.45 + (k + lag) * 0.22;
       for (let i = 0; i < ys.length; i += 2) {
         const m = (ys[i] + ys[i + 1]) / 2; next.push(m);
         path([[xa, ys[i]], [xb, ys[i]], [xb, m]], cls, d);
@@ -545,7 +557,7 @@
       }
       ys = next;
     }
-    path([[x1, 300], [x1 + (x1 < 500 ? 45 : -45), 300]], cls, 0.3 + (levels + lag) * 0.22);
+    path([[x1, 300], [x1 + (x1 < 500 ? 45 : -45), 300]], cls, 0.45 + (levels + lag) * 0.22);
   }
   side(64, 30, 400, "m", 0); side(32, 970, 600, "h", 1);
   const br = add("g", { class: "br" }); [...svg.children].forEach(n => n !== br && br.append(n));
@@ -565,12 +577,17 @@
     document.documentElement.classList.remove("intro-lock");
     const home = document.getElementById("home");
     if (home) { home.classList.add("home-enter"); setTimeout(() => home.classList.remove("home-enter"), 1200); }
-    setTimeout(() => box.remove(), 650);
+    setTimeout(() => box.remove(), 800);
     removeEventListener("keydown", finish);
   }
   box.addEventListener("click", finish);
   addEventListener("keydown", finish);
-  setTimeout(finish, 3150);
+  // 준비 신호(문서 읽기 끝·로고 글꼴·트로피 이미지)를 기다렸다가 시작. 최대 1.5초만 기다림.
+  const dom = document.readyState === "loading" ? new Promise(ok => document.addEventListener("DOMContentLoaded", ok, { once: true })) : Promise.resolve();
+  const font = document.fonts && document.fonts.load ? document.fonts.load("40px YeogiOttaeJalnan").catch(() => {}) : Promise.resolve();
+  let started = false;
+  const go = () => { if (started || done) return; started = true; setTimeout(() => { box.classList.remove("wait"); setTimeout(finish, 3500); }, 30); };
+  Promise.all([dom, font, imgReady]).then(go); setTimeout(go, 1500);
 })();
 </script>
 
