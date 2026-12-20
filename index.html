@@ -426,6 +426,9 @@
   #finalBoard .final-rank { margin: 0 0 12px; padding: 0; max-width: none; border: 0; background: none; box-shadow: none; }
   #finalBoard .btn { align-self: flex-start; min-height: 44px; }
   .promo-video { display: flex; flex-direction: column; }
+  .home-split.no-promo { grid-template-columns: minmax(0, 1fr); }
+  .no-promo .promo-video { display: none; }
+  @media (min-width: 821px) { .no-promo #finalBoard { flex-direction: row; } }
   .promo-video h2 { margin: 0 0 12px; font-size: 18px; white-space: nowrap; }
   .promo-video video { display: block; margin: 0 auto; width: auto; height: clamp(380px, calc(100vh - 300px), 600px); max-width: 100%; aspect-ratio: 9 / 16; border-radius: 12px; background: #000; }
   @media (max-width: 760px) {
@@ -630,7 +633,8 @@
       </div>
     </div>
     <!-- 왼쪽: 부문별 최종 순위 / 오른쪽: 세로 홍보영상 (휴대폰에서는 위아래로) -->
-    <div class="home-split">
+    <!-- 2026-12-20 홍보영상 잠시 숨김(사용자 요청). 다시 보이려면 no-promo를 지우고 video의 preload를 metadata로 -->
+    <div class="home-split no-promo">
       <div class="home-dd">
         <h2>대회가 모두 끝났습니다</h2>
         <p class="lead">함께해 준 96개 학교의 선수와 선생님, 모두 고맙습니다.</p>
@@ -638,7 +642,7 @@
       </div>
       <div class="card promo-video">
         <h2>젠지 이스포츠 캐니언 홍보영상</h2>
-        <video controls playsinline preload="metadata" src="assets/canyon-promo.mp4#t=0.1" aria-label="젠지 이스포츠 캐니언 홍보영상">
+        <video controls playsinline preload="none" src="assets/canyon-promo.mp4#t=0.1" aria-label="젠지 이스포츠 캐니언 홍보영상">
           이 브라우저에서는 영상을 재생할 수 없습니다. <a href="assets/canyon-promo.mp4">영상 파일로 보기</a>
         </video>
       </div>
