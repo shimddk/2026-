@@ -2886,11 +2886,11 @@
     const used = {};
     data.forEach(r => { used[r.school] = (used[r.school] || 0) + 1; });
     const sum = el("div", "card coach-sum");
-    sum.append(el("h3", "", "학교별 사용 횟수 (최대 " + COACH_LIMIT + "회)"));
+    sum.append(el("h3", "", "학교별 코칭 횟수"));
     const chips = el("div", "tier-chips");
     Object.entries(used).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ko")).forEach(([s, n]) => {
       const c = el("span", "tier-chip" + (n >= COACH_LIMIT ? " spent" : ""));
-      c.append(el("b", "", s.replace(/등학교$|학교$/, "")), document.createTextNode(" " + n + "/" + COACH_LIMIT));
+      c.append(el("b", "", s.replace(/등학교$|학교$/, "")), document.createTextNode(" " + n + "회"));
       chips.append(c);
     });
     sum.append(chips);
