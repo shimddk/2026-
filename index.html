@@ -277,6 +277,14 @@
   .mbox .mt b { min-width: 1.2em; text-align: right; }
   .adv { border: 1px dashed var(--neon); color: var(--neon); border-radius: 10px; padding: 10px; font-size: 14px; text-align: center; }
   .adv b { display: block; color: var(--text, #fff); margin-top: 4px; }
+  /* 2026-12-20 결선 최종 순위(1~4위) */
+  .final-rank { list-style: none; margin: 0 0 18px; padding: 4px 18px; max-width: 560px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--card-shadow); }
+  .final-rank li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 48px; padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .final-rank li:first-child { min-height: 72px; border-top: 0; font-size: 22px; font-weight: 800; }
+  .final-rank li:first-child .fr-no { color: var(--t-yellow); }
+  .final-rank .fr-no { font-family: 'YeogiOttaeJalnan', sans-serif; font-weight: normal; }
+  .final-rank small { color: var(--muted); font-size: 14px; font-weight: 400; }
+  .final-rank .fr-wait { color: var(--muted); font-size: 16px; font-weight: 400; }
   .bracket-flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
   .bracket-flow .stage { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
   .bracket-flow .arrow { color: var(--neon); }
@@ -1263,6 +1271,23 @@ function bkCol(title, list) {
   c.append(el("h4", "", title), body);
   return c;
 }
+// 결승·3·4위전 승자로 최종 1~4위를 정함. 결과 입력 전이면 '경기 결과 입력 전'
+function bkFinalRank(final, third) {
+  const pair = m => {
+    if (!m || !m.team1 || !m.team2) return [null, null];
+    const w = m.winner || (m.score1 != null && m.score2 != null && m.score1 !== m.score2 ? (m.score1 > m.score2 ? m.team1 : m.team2) : null);
+    return w === m.team1 ? [m.team1, m.team2] : w === m.team2 ? [m.team2, m.team1] : [null, null];
+  };
+  const list = el("ol", "final-rank");
+  list.setAttribute("aria-label", BK.div + " 최종 순위");
+  [...pair(final), ...pair(third)].forEach((school, i) => {
+    const li = el("li");
+    li.append(el("span", "fr-no", (i + 1) + "위"), school ? bkSchoolNode(school) : el("span", "fr-wait", "경기 결과 입력 전"));
+    if (school && i < 2) li.append(el("small", "", i ? "준우승" : "우승"));
+    list.append(li);
+  });
+  return list;
+}
 function bkAdv(label, m) {
   const a = el("div", "adv", label);
   const winner = el("b"); winner.append(bkSchoolNode(m && m.winner, "미정")); a.append(winner);
@@ -1497,9 +1522,8 @@ function renderBracket() {
   // 4) 결선 (11/8 오프라인)
   root.append(el("h3", "bk-title", "결선 · 12/20(일) 오프라인"));
   const fs = el("div", "bk-scroll"), fb = el("div", "bk");
-  const champ = el("div", "adv", "🏆 우승");
-  champ.append(el("b", "", (by("F-FINAL") && by("F-FINAL").winner) || "미정"));
-  fb.append(bkCol("3·4위전", [by("F-3RD")]), bkCol("결승", [by("F-FINAL")]), bkCol("최종", [champ]));
+  root.append(bkFinalRank(by("F-FINAL"), by("F-3RD")));
+  fb.append(bkCol("3·4위전", [by("F-3RD")]), bkCol("결승", [by("F-FINAL")]));
   fs.append(fb); root.append(fs);
 }
 document.querySelectorAll("#divSwitch .chip").forEach(b => b.addEventListener("click", () => { BK.div = b.dataset.div; renderBracket(); }));
