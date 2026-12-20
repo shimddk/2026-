@@ -208,6 +208,7 @@
   const loadFinalists = () => (finalistsPromise ||= sb.rpc("public_finalist_schools").then(({ data, error }) => { if (error) { finalistsPromise = null; return null; } return data || []; }));
   const isFinalist = (list, division, school) => (list || []).some(f => f.division === division && withdrawalKey(f.school) === withdrawalKey(school));
   async function renderRecord(preset) {
+    if (window.RECORD_TAB_VISIBLE === false) return; // 2026-12-20 대회 종료로 전적 검색 탭 숨김
     const root = document.getElementById("recordRoot");
     if (!root) return;
     let res, finalists = null;
@@ -402,18 +403,20 @@
     const request=++bracketSchoolRequest;
     const dialog=el("dialog","bracket-school-dialog"),header=el("div","bracket-school-header"),title=el("h2","",school+" · "+division),close=el("button","btn ghost small","닫기"),body=el("div");
     title.id="bracketSchoolTitle";dialog.setAttribute("aria-labelledby",title.id);close.type="button";close.addEventListener("click",()=>dialog.close());
-    header.append(title,close);dialog.append(header,body);body.append(el("p","note","공개 명단을 불러오는 중입니다…"));document.body.append(dialog);bracketSchoolDialog=dialog;dialog.showModal();
+    header.append(title,close);dialog.append(header,body);body.append(el("p","note","불러오는 중입니다…"));document.body.append(dialog);bracketSchoolDialog=dialog;dialog.showModal();
     dialog.addEventListener("close",()=>{if(bracketSchoolDialog===dialog){bracketSchoolRequest++;bracketSchoolDialog=null;}dialog.remove();});
     dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
     const more=el("button","btn small","전적 검색에서 자세히 보기");more.type="button";more.addEventListener("click",async()=>{dialog.close();window.showTab("record");await renderRecord();const search=document.querySelector("#recordRoot .gsearch");if(search){search.value=school;search.dispatchEvent(new Event("input",{bubbles:true}));search.focus();}});
     let data,error,finalists=null;
-    try { ({data,error}=await sb.rpc("public_lineups").eq("division",division).eq("school",school)); finalists=await loadFinalists(); } catch {error=true;}
+    const rosterClosed=window.RECORD_TAB_VISIBLE===false; // 대회 종료 뒤에는 선수 명단을 표시하지 않음
+    if(!rosterClosed)try { ({data,error}=await sb.rpc("public_lineups").eq("division",division).eq("school",school)); finalists=await loadFinalists(); } catch {error=true;}
     const eliminated=!!finalists&&!isFinalist(finalists,division,school);
     if(request!==bracketSchoolRequest||!dialog.open)return;
-    body.replaceChildren();if(!eliminated)body.append(el("p","rec-guard","공개된 이름과 아이디는 대회 준비에만 사용해 주세요."));
-    body.append(el("h3","","선수 명단"));
+    body.replaceChildren();if(!eliminated&&!rosterClosed)body.append(el("p","rec-guard","공개된 이름과 아이디는 대회 준비에만 사용해 주세요."));
+    if(!rosterClosed)body.append(el("h3","","선수 명단"));
     const rows=(data||[]).filter(r=>r.division===division&&r.school===school).sort((a,b)=>(a.team_no||1)-(b.team_no||1)||a.slot-b.slot);
-    if(error)body.append(el("p","note","명단을 불러오지 못했습니다. 닫은 뒤 다시 열어 주세요."));
+    if(rosterClosed){if(isSchoolWithdrawn(division,school))body.append(el("p","withdrawal-tag","기권"));}
+    else if(error)body.append(el("p","note","명단을 불러오지 못했습니다. 닫은 뒤 다시 열어 주세요."));
     else if(isSchoolWithdrawn(division,school))body.append(el("p","withdrawal-tag","기권 · 학생 명단 비공개"));
     else if(eliminated)body.append(el("p","note","선수 명단은 결선 진출 학교만 공개합니다(개인정보 보호). 아래 경기 기록과 사용 챔피언은 그대로 볼 수 있습니다."));
     else if(!rows.length)body.append(el("p","note","현재 공개된 선수 명단이 없습니다."));
@@ -423,7 +426,7 @@
         else if(r.lol_id){const link=el("a","rec-id",r.lol_id);link.href=fowOne(r.lol_id);link.target="_blank";link.rel="noopener noreferrer";item.append(link);}else item.append(el("span","note","아이디 미등록"));list.append(item);});body.append(list);
     }
     if(!isSchoolWithdrawn(division,school)){const champStats=el("div");body.append(champStats);window.ChampionRecords?.showSchoolStats(champStats,division,school);}
-    const history=el("section","bracket-school-history");window.fillBracketSchoolHistory?.(history,division,school);body.append(history,more);window.ChampionRecords?.showLineups(history,school); // 2026-10-30 수동 기록(showPublic) 대신 AI 판독 조합
+    const history=el("section","bracket-school-history");window.fillBracketSchoolHistory?.(history,division,school);body.append(history);if(!rosterClosed)body.append(more);window.ChampionRecords?.showLineups(history,school); // 2026-10-30 수동 기록(showPublic) 대신 AI 판독 조합
   };
 
   /* ---------- 팀장 명단 확인·수정 (전적 검색 카드 → 팀장 휴대폰 뒷자리로 본인 확인) ---------- */
@@ -1061,7 +1064,7 @@
     if (isEditor()) views.push(["t-inbox", "신청 접수", "구글폼으로 들어온 신청입니다. 새 학교는 자동으로 추가되고, 같은 팀장의 재신청은 최근 내용으로 덮어씁니다. '확인 필요'는 직접 적용하거나 무시하세요.", loadInbox]);
     // 2026-10-21: 예상 조 편성은 관리자 포함 모두에게 숨김. 미리보기 함수와 기존 데이터는 보존.
     // 2026-11-05 결선 본인확인: 사진·휴대폰 번호는 관리자(owner)만(서버도 같은 검사)
-    if ((isOwner() || finalOk === true) && window.FinalCheckin) views.push(["t-final", "결선 본인확인", "결선 진출 8개 학교 선수의 본인확인 사진·비상 연락처입니다. 관리자와 지정된 선생님만 볼 수 있으며, 결선이 연기되어 연기된 결선이 끝난 뒤 모두 삭제합니다.", b => window.FinalCheckin.teacher(sb, b, toast)]);
+    if ((isOwner() || finalOk === true) && window.FinalCheckin) views.push(["t-final", "결선 본인확인", "결선 진출 8개 학교 선수의 본인확인 사진·비상 연락처입니다. 관리자와 지정된 선생님만 볼 수 있으며, 2026년 12월 27일까지 모두 삭제합니다.", b => window.FinalCheckin.teacher(sb, b, toast)]);
     if (isOwner()) views.push(["t-admin", "로그인 승인", "구글로 로그인한 계정을 지원단 이름과 짝지어 승인합니다.", loadAdmin]);
     if (canPreviewPayment()) views.push(["t-payment", "수당 지급", "심판가능 체크 교사의 수당 서류를 비공개로 제출합니다.", loadPaymentPreview]);
     if(teacherTabState.can_manage) views.push(["t-tab-settings","탭 표시 관리","다른 교사에게 보이는 교사용 탭을 설정합니다.",loadTeacherTabSettings]);
@@ -2878,7 +2881,7 @@
     const [{ data, error }, { data: syncedAt }] = await Promise.all([sb.rpc("public_coaching"), sb.rpc("public_coaching_synced_at")]);
     root.replaceChildren();
     if (error) { root.append(el("p", "note", "불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.")); return; }
-    root.append(el("p", "note", "GGA 공식 배정표 기준으로 10분마다 갱신됩니다." + (syncedAt ? " (마지막 갱신 " + fmtTime(syncedAt) + ")" : "")));
+    root.append(el("p", "note", "GGA 공식 배정표 기준입니다." + (syncedAt ? " (마지막 갱신 " + fmtTime(syncedAt) + ")" : "")));
     if (!data.length) { root.append(el("p", "note", "아직 배정된 코칭이 없습니다.")); return; }
     const used = {};
     data.forEach(r => { used[r.school] = (used[r.school] || 0) + 1; });
