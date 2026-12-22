@@ -1068,6 +1068,9 @@
     if (isOwner()) views.push(["t-admin", "로그인 승인", "구글로 로그인한 계정을 지원단 이름과 짝지어 승인합니다.", loadAdmin]);
     if (canPreviewPayment()) views.push(["t-payment", "수당 지급", "심판가능 체크 교사의 수당 서류를 비공개로 제출합니다.", loadPaymentPreview]);
     if(teacherTabState.can_manage) views.push(["t-tab-settings","탭 표시 관리","다른 교사에게 보이는 교사용 탭을 설정합니다.",loadTeacherTabSettings]);
+    // 2026-12-22 학생 개인정보 삭제 뒤: 교사용은 수당 지급과 관리 탭만 남김(사용자 결정). 내년에 다시 쓰려면 false로
+    const EVENT_CLOSED_TABS = true;
+    if (EVENT_CLOSED_TABS) for (let i = views.length - 1; i >= 0; i--) if (!["t-payment", "t-admin", "t-chat", "t-tab-settings"].includes(views[i][0])) views.splice(i, 1);
     teacherViews=views; applyTeacherTabVisibility();
     clearInterval(teacherTabTimer);
     teacherTabTimer=setInterval(()=>{if(!document.hidden)refreshTeacherTabVisibility();},30000);
