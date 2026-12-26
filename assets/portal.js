@@ -1071,6 +1071,9 @@
     // 2026-12-22 학생 개인정보 삭제 뒤: 교사용은 수당 지급과 관리 탭만 남김(사용자 결정). 내년에 다시 쓰려면 false로
     const EVENT_CLOSED_TABS = true;
     if (EVENT_CLOSED_TABS) for (let i = views.length - 1; i >= 0; i--) if (!["t-payment", "t-admin", "t-chat", "t-tab-settings"].includes(views[i][0])) views.splice(i, 1);
+    // 2026-12-27 수당 서류 삭제 뒤: 수당 지급 탭도 숨김(내년에 PAYMENT_TAB_VISIBLE=true)
+    const PAYMENT_TAB_VISIBLE = false;
+    if (!PAYMENT_TAB_VISIBLE) for (let i = views.length - 1; i >= 0; i--) if (views[i][0] === "t-payment") views.splice(i, 1);
     teacherViews=views; applyTeacherTabVisibility();
     clearInterval(teacherTabTimer);
     teacherTabTimer=setInterval(()=>{if(!document.hidden)refreshTeacherTabVisibility();},30000);
